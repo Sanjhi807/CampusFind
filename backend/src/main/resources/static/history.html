@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History | CampusFind</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="page-navigation">
+    <a href="/" class="back-dashboard-link">
+        ← Back to Dashboard
+    </a>
+</div>
+
+    <main class="container history-page">
+        <h2>Lost & Found History</h2>
+        <p>
+            View all historical lost and found items and their recorded
+            statuses. Explore related records for individual items.
+        </p>
+
+        <section class="history-summary">
+    <div class="history-card lost-card">
+        <div class="history-card-icon">📋</div>
+        <div class="history-card-content">
+            <h3>Lost Items</h3>
+            <p id="lostHistoryCount">Loading...</p>
+            <span>All recorded lost items</span>
+        </div>
+    </div>
+
+    <div class="history-card found-card">
+        <div class="history-card-icon">🔎</div>
+        <div class="history-card-content">
+            <h3>Found Items</h3>
+            <p id="foundHistoryCount">Loading...</p>
+            <span>All recorded found items</span>
+        </div>
+    </div>
+</section>
+
+<section class="history-filters">
+    <div class="history-filter-heading">
+        <h3>Find Historical Records</h3>
+        <p>Filter by record type and status, or search by item name or ID.</p>
+    </div>
+
+    <div class="history-filter-grid">
+        <div class="history-filter-field">
+            <label for="historyType">Record Type</label>
+            <select id="historyType">
+                <option value="all">All Items</option>
+                <option value="lost">Lost Items</option>
+                <option value="found">Found Items</option>
+            </select>
+        </div>
+
+        <div class="history-filter-field">
+            <label for="historySearch">Search Items</label>
+            <input
+                type="text"
+                id="historySearch"
+                placeholder="Enter item name or ID"
+            >
+        </div>
+
+        <div class="history-filter-field">
+            <label for="historyStatus">Item Status</label>
+            <select id="historyStatus">
+                <option value="all">All Statuses</option>
+                <option value="Lost">Lost</option>
+                <option value="Found">Found</option>
+                <option value="Unclaimed">Unclaimed</option>
+                <option value="Stored">Stored</option>
+                <option value="Matched">Matched</option>
+                <option value="Claimed">Claimed</option>
+                <option value="Closed">Closed</option>
+            </select>
+        </div>
+    </div>
+</section>
+
+        <section class="history-filters">
+            <label for="historyType">Record Type</label>
+            <select id="historyType">
+                <option value="all">All Items</option>
+                <option value="lost">Lost Items</option>
+                <option value="found">Found Items</option>
+            </select>
+
+            <label for="historySearch">Search</label>
+            <input
+                type="text"
+                id="historySearch"
+                placeholder="Search by item name or ID"
+            >
+
+            <label for="historyStatus">Status</label>
+            <select id="historyStatus">
+                <option value="all">All Statuses</option>
+                <option value="Lost">Lost</option>
+                <option value="Found">Found</option>
+                <option value="Unclaimed">Unclaimed</option>
+                <option value="Stored">Stored</option>
+                <option value="Matched">Matched</option>
+                <option value="Claimed">Claimed</option>
+                <option value="Closed">Closed</option>
+            </select>
+        </section>
+
+        <section>
+            <h3>All Recorded Items</h3>
+            <p id="historyMessage">Loading history...</p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+    <tr>
+        <th>Item ID</th>
+        <th>Record Type</th>
+        <th>Item Name</th>
+        <th>Color</th>
+        <th>Date</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+</thead>
+                    <tbody id="historyTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h3>Handover History</h3>
+            <p id="handoverMessage">
+                Handover history will be connected in the next step.
+            </p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Handover ID</th>
+                            <th>Claim ID</th>
+                            <th>Handover Date</th>
+                            <th>Location</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody id="handoverTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+<script src="history.js"></script>
+</body>
+</html>

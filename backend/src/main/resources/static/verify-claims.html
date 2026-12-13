@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Claims | Campus Lost & Found</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+        }
+
+        .verify-claims-container {
+            width: calc(100% - 32px);
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 28px;
+            box-sizing: border-box;
+            background: #ffffff;
+            border: 1px solid #e0e7f0;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(23, 59, 103, 0.08);
+        }
+
+        .verify-claims-container h1 {
+            margin-top: 0;
+            color: #173b67;
+        }
+
+        @media (max-width: 768px) {
+            .verify-claims-container {
+                padding: 16px;
+            }
+        }
+        
+        .staff-id-section {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 24px 0;
+            padding: 18px;
+            background: #f8fafc;
+            border: 1px solid #e0e7f0;
+            border-radius: 8px;
+        }
+
+        .staff-id-section label {
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .staff-id-section input {
+            width: 120px;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        .staff-id-section button {
+            padding: 10px 16px;
+            background: #173b67;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .staff-id-section button:hover {
+            background: #2563eb;
+        }
+
+        #message {
+            margin: 16px 0;
+            font-weight: 600;
+        }
+        
+        .pending-claim-card {
+            margin: 16px 0;
+            padding: 20px;
+            background: #ffffff;
+            border: 1px solid #dbe3ed;
+            border-left: 5px solid #f59e0b;
+            border-radius: 8px;
+        }
+
+        .pending-claim-card h3 {
+            margin-top: 0;
+            color: #173b67;
+        }
+
+        .pending-claim-card p {
+            margin: 8px 0;
+            color: #334155;
+            overflow-wrap: anywhere;
+        }
+
+        .claim-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .claim-actions button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .verify-button {
+            background: #15803d;
+        }
+
+        .verify-button:hover {
+            background: #166534;
+        }
+
+        .reject-button {
+            background: #dc2626;
+        }
+
+        .reject-button:hover {
+            background: #b91c1c;
+        }
+
+        .empty-claims {
+            padding: 18px;
+            background: #f8fafc;
+            border: 1px solid #e0e7f0;
+            border-radius: 8px;
+            color: #475569;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="page-navigation">
+        <a href="/" class="back-dashboard-link">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <main class="verify-claims-container">
+    <h1>Verify Claims</h1>
+    <p>Review pending ownership claims and verify or reject them.</p>
+
+    <div class="staff-id-section">
+        <label for="staffId">Staff User ID:</label>
+        <input type="number" id="staffId" min="1" value="8" required>
+        <button type="button" id="refreshClaimsBtn">Refresh Claims</button>
+    </div>
+
+    <div id="message"></div>
+
+    <section>
+        <h2>Pending Claims</h2>
+        <div id="pendingClaims">
+            Loading pending claims...
+        </div>
+    </section>
+</main>
+
+<script>
+    const staffIdInput = document.getElementById("staffId");
+    const messageBox = document.getElementById("message");
+    const pendingClaimsContainer = document.getElementById("pendingClaims");
+
+    async function loadPendingClaims() {
+        pendingClaimsContainer.textContent = "Loading pending claims...";
+        messageBox.textContent = "";
+
+        try {
+            const response = await fetch("/api/claims");
+
+            if (!response.ok) {
+                throw new Error("Could not load claims. HTTP " + response.status);
+            }
+
+            const claims = await response.json();
+
+            const pendingClaims = claims.filter(claim =>
+    String(claim.claimStatus || "").toLowerCase() === "pending"
+);
+
+            if (pendingClaims.length === 0) {
+                pendingClaimsContainer.innerHTML =
+                    '<div class="empty-claims">There are no pending claims to review.</div>';
+                return;
+            }
+
+            pendingClaimsContainer.innerHTML = "";
+
+            pendingClaims.forEach(claim => {
+                const card = document.createElement("div");
+                card.className = "pending-claim-card";
+
+                const heading = document.createElement("h3");
+                heading.textContent = "Claim ID: " + claim.claimId;
+                card.appendChild(heading);
+
+                const details = [
+    ["Item Name", claim.itemName],
+    ["Found Item ID", claim.foundId],
+    ["Claimant User ID", claim.userId],
+    ["Claim Date", claim.claimDate],
+    ["Status", claim.claimStatus],
+    ["Ownership Proof", claim.ownershipProof]
+];
+
+                details.forEach(([label, value]) => {
+                    const paragraph = document.createElement("p");
+                    paragraph.textContent = label + ": " +
+                        (value ?? "Not available");
+                    card.appendChild(paragraph);
+                });
+
+                const actions = document.createElement("div");
+                actions.className = "claim-actions";
+
+                const verifyButton = document.createElement("button");
+                verifyButton.type = "button";
+                verifyButton.className = "verify-button";
+                verifyButton.textContent = "Verify";
+                verifyButton.addEventListener("click", () => {
+                    updateClaimStatus(claim.claimId, "Verified");
+                });
+
+                const rejectButton = document.createElement("button");
+                rejectButton.type = "button";
+                rejectButton.className = "reject-button";
+                rejectButton.textContent = "Reject";
+                rejectButton.addEventListener("click", () => {
+                    updateClaimStatus(claim.claimId, "Rejected");
+                });
+
+                actions.append(verifyButton, rejectButton);
+                card.appendChild(actions);
+                pendingClaimsContainer.appendChild(card);
+            });
+        } catch (error) {
+            console.error("Error loading pending claims:", error);
+            pendingClaimsContainer.textContent =
+                "Unable to load claims. Please check that the backend is running.";
+        }
+    }
+    
+    async function updateClaimStatus(claimId, status) {
+        const staffId = Number(staffIdInput.value);
+
+        if (!Number.isInteger(staffId) || staffId <= 0) {
+            alert("Please enter a valid Staff User ID.");
+            staffIdInput.focus();
+            return;
+        }
+
+        const remarks = prompt(
+            "Enter remarks for this " + status.toLowerCase() + " decision:"
+        );
+
+        if (remarks === null) {
+            return;
+        }
+
+        const confirmed = confirm(
+            "Are you sure you want to mark Claim ID " +
+            claimId + " as " + status + "?"
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                "/api/claims/" + claimId + "/verify",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        userId: staffId,
+                        verificationStatus: status,
+                        remarks: remarks
+                    })
+                }
+            );
+
+            const responseText = await response.text();
+
+            if (!response.ok) {
+                throw new Error(
+                    responseText || "Request failed with HTTP " + response.status
+                );
+            }
+
+            alert("Claim " + claimId + " marked as " + status + ".");
+            await loadPendingClaims();
+
+        } catch (error) {
+            console.error("Error updating claim:", error);
+            alert("Unable to update claim: " + error.message);
+        }
+    }
+
+
+    document.getElementById("refreshClaimsBtn")
+        .addEventListener("click", loadPendingClaims);
+
+    loadPendingClaims();
+</script>
+
+</body>
+</html>

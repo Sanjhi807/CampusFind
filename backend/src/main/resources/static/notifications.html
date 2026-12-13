@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | Campus Lost & Found</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .notification-page {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .notification-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .notification-card {
+            border: 1px solid #ddd;
+            border-left: 5px solid #64748b;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            background: #fff;
+        }
+
+        .notification-card.unread {
+            border-left-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .notification-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .notification-type {
+            font-weight: bold;
+        }
+
+        .notification-date {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .notification-message {
+            margin: 8px 0 12px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .read-label {
+            font-size: 0.85rem;
+            color: #475569;
+        }
+
+        .notification-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .notification-actions button,
+        .notification-controls button,
+        .back-link {
+            padding: 9px 14px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .empty-message,
+        .status-message {
+            padding: 18px;
+            text-align: center;
+        }
+
+        .error-message {
+            color: #b91c1c;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-navigation">
+        <a href="/" class="back-dashboard-link">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <main class="notification-page">
+        <div class="notification-header">
+            <div>
+                <h1>Notifications</h1>
+                <p>Updates about your lost items, claims, and handovers.</p>
+            </div>
+
+        </div>
+
+        <div class="notification-controls">
+            <label for="userId">User ID:</label>
+            <input id="userId" type="number" min="1" value="1"
+                   style="width: 90px; padding: 8px;">
+
+            <button id="loadButton" type="button">Load Notifications</button>
+            <button id="filterButton" type="button">Show Unread Only</button>
+        </div>
+
+        <p id="summary"></p>
+        <p id="status" class="status-message" aria-live="polite"></p>
+        <section id="notificationList" aria-live="polite"></section>
+    </main>
+
+    <script>
+        const list = document.getElementById("notificationList");
+        const summary = document.getElementById("summary");
+        const statusMessage = document.getElementById("status");
+        const userIdInput = document.getElementById("userId");
+        const filterButton = document.getElementById("filterButton");
+
+        let notifications = [];
+        let unreadOnly = false;
+
+        async function loadNotifications() {
+            const userId = Number(userIdInput.value);
+
+            if (!Number.isInteger(userId) || userId <= 0) {
+                statusMessage.textContent =
+                    "Please enter a valid positive User ID.";
+                statusMessage.className = "status-message error-message";
+                return;
+            }
+
+            statusMessage.textContent = "Loading notifications...";
+            statusMessage.className = "status-message";
+            list.replaceChildren();
+            summary.textContent = "";
+
+            try {
+                const response = await fetch(
+                    `/api/notifications/user/${userId}`
+                );
+
+                if (!response.ok) {
+                    const message = await response.text();
+                    throw new Error(message || `HTTP ${response.status}`);
+                }
+
+                notifications = await response.json();
+                renderNotifications();
+                statusMessage.textContent = "";
+            } catch (error) {
+                statusMessage.textContent =
+                    "Unable to load notifications. " + error.message;
+                statusMessage.className =
+                    "status-message error-message";
+            }
+        }
+
+        function renderNotifications() {
+            list.replaceChildren();
+
+            const unreadCount = notifications.filter(
+                n => String(n.isRead).toLowerCase() !== "yes"
+            ).length;
+
+            summary.textContent =
+                `Total: ${notifications.length} | Unread: ${unreadCount}`;
+
+            const visibleNotifications = notifications.filter(n =>
+                !unreadOnly ||
+                String(n.isRead).toLowerCase() !== "yes"
+            );
+
+            if (visibleNotifications.length === 0) {
+                const empty = document.createElement("p");
+                empty.className = "empty-message";
+                empty.textContent = unreadOnly
+                    ? "You have no unread notifications."
+                    : "No notifications found for this user.";
+                list.appendChild(empty);
+                return;
+            }
+
+            visibleNotifications.forEach(notification => {
+                const isRead =
+                    String(notification.isRead).toLowerCase() === "yes";
+
+                const card = document.createElement("article");
+                card.className = "notification-card" +
+                    (isRead ? "" : " unread");
+
+                const top = document.createElement("div");
+                top.className = "notification-top";
+
+                const type = document.createElement("span");
+                type.className = "notification-type";
+                type.textContent = notification.notificationType;
+
+                const date = document.createElement("span");
+                date.className = "notification-date";
+                date.textContent = notification.notificationDate;
+
+                top.append(type, date);
+
+                const message = document.createElement("p");
+                message.className = "notification-message";
+                message.textContent = notification.message;
+
+                const readLabel = document.createElement("p");
+                readLabel.className = "read-label";
+                readLabel.textContent = isRead ? "Read" : "Unread";
+
+                
+                card.append(top, message, readLabel);
+
+                if (!isRead) {
+                    const actions = document.createElement("div");
+                    actions.className = "notification-actions";
+
+                    const markReadButton = document.createElement("button");
+                    markReadButton.type = "button";
+                    markReadButton.textContent = "Mark as Read";
+
+                    markReadButton.addEventListener("click", async () => {
+                        const userId = Number(userIdInput.value);
+
+                        markReadButton.disabled = true;
+                        markReadButton.textContent = "Updating...";
+
+                        try {
+                            const response = await fetch(
+                                `/api/notifications/${notification.notificationId}/read?userId=${userId}`,
+                                { method: "PUT" }
+                            );
+
+                            if (!response.ok) {
+                                throw new Error("Could not update notification.");
+                            }
+
+                            notification.isRead = "Yes";
+                            renderNotifications();
+                        } catch (error) {
+                            alert(error.message);
+                            markReadButton.disabled = false;
+                            markReadButton.textContent = "Mark as Read";
+                        }
+                    });
+
+                    actions.appendChild(markReadButton);
+                    card.appendChild(actions);
+                }
+
+                list.appendChild(card);
+
+            });
+        }
+
+        filterButton.addEventListener("click", () => {
+            unreadOnly = !unreadOnly;
+            filterButton.textContent = unreadOnly
+                ? "Show All Notifications"
+                : "Show Unread Only";
+            renderNotifications();
+        });
+
+        document.getElementById("loadButton")
+            .addEventListener("click", loadNotifications);
+
+        loadNotifications();
+    </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Lost & Found</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h2>Campus<span>Find</span></h2>
+        <p class="subtitle">LOST & FOUND PORTAL</p>
+
+        <nav>
+            <a href="#" class="active">Dashboard</a>
+            <a href="#">Lost Items</a>
+            <a href="#">Found Items</a>
+            <a href="#">My Claims</a>
+            <a href="#">Notifications</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            Campus Lost & Found<br>
+            <span>Management System</span>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">CAMPUS SERVICES</p>
+                <h1>Dashboard</h1>
+                <p class="welcome">Welcome to your campus lost and found portal.</p>
+            </div>
+            <div class="profile">
+                <div class="avatar">S</div>
+                <div>
+                    <strong>Student Portal</strong>
+                    <p>Campus User</p>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-banner">
+            <div>
+                <p class="banner-label">LOST SOMETHING? FOUND SOMETHING?</p>
+                <h2>Let's reunite items with their owners.</h2>
+                <p>Report an item, discover potential matches, and track your claims.</p>
+                <div class="banner-actions">
+                    <button class="primary-button" onclick="showMessage('Report Lost Item')">
+                        + Report Lost Item
+                    </button>
+                    <button class="light-button" onclick="showMessage('Report Found Item')">
+                        Report Found Item
+                    </button>
+                </div>
+            </div>
+            <div class="banner-icon">⌕</div>
+        </section>
+
+        <section class="section-heading">
+            <div>
+                <h2>Overview</h2>
+                <p>A quick look at campus lost and found activity.</p>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span>Lost Items</span>
+                    <span class="stat-icon purple">⌕</span>
+                </div>
+                <h3 id="lostCount">—</h3>
+                <p>Reported lost</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span>Found Items</span>
+                    <span class="stat-icon green">✓</span>
+                </div>
+                <h3 id="foundCount">—</h3>
+                <p>Reported found</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span>Active Claims</span>
+                    <span class="stat-icon orange">↗</span>
+                </div>
+                <h3 id="claimCount">—</h3>
+                <p>Awaiting completion</p>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-top">
+                    <span>Potential Matches</span>
+                    <span class="stat-icon blue">⇄</span>
+                </div>
+                <h3 id="matchCount">—</h3>
+                <p>Items that may match</p>
+            </article>
+        </section>
+
+        <section class="content-grid">
+            <article class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Quick Actions</h2>
+                        <p>Get started with a common task.</p>
+                    </div>
+                </div>
+
+                <button class="action-row" onclick="showMessage('Lost Items')">
+                    <span class="action-symbol purple">⌕</span>
+                    <span><strong>Browse Lost Items</strong><small>See items reported missing</small></span>
+                    <span class="chevron">›</span>
+                </button>
+
+                <button class="action-row" onclick="showMessage('Found Items')">
+                    <span class="action-symbol green">✓</span>
+                    <span><strong>Browse Found Items</strong><small>Find items recovered on campus</small></span>
+                    <span class="chevron">›</span>
+                </button>
+
+                <button class="action-row" onclick="showMessage('My Claims')">
+                    <span class="action-symbol orange">↗</span>
+                    <span><strong>Track My Claims</strong><small>Check your claim status</small></span>
+                    <span class="chevron">›</span>
+                </button>
+            </article>
+
+            <article class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>How It Works</h2>
+                        <p>Three simple steps to recover an item.</p>
+                    </div>
+                </div>
+
+                <div class="step-row">
+                    <span class="step-number">01</span>
+                    <div><strong>Report or search</strong><p>Submit an item report or browse listings.</p></div>
+                </div>
+                <div class="step-row">
+                    <span class="step-number">02</span>
+                    <div><strong>Find a match</strong><p>Check potential matches and submit a claim.</p></div>
+                </div>
+                <div class="step-row">
+                    <span class="step-number">03</span>
+                    <div><strong>Verify and collect</strong><p>Staff verify claims before handover.</p></div>
+                </div>
+            </article>
+        </section>
+
+        <footer>
+            Campus Lost & Found Management System
+            <span>Helping campus items find their way home.</span>
+        </footer>
+    </main>
+
+    <div id="messageBox" class="message-box" role="status"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

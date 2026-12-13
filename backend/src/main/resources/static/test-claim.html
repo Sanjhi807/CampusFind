@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Claim - CampusFind</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+    body {
+        margin: 0;
+        min-height: 100vh;
+        background: #f4f7fb;
+        font-family: Arial, sans-serif;
+    }
+
+    .claim-container {
+        width: calc(100% - 32px);
+        max-width: 520px;
+        margin: 30px auto;
+        padding: 30px;
+        box-sizing: border-box;
+        background: #ffffff;
+        border: 1px solid #e0e7f0;
+        border-radius: 12px;
+        box-shadow: 0 4px 14px rgba(23, 59, 103, 0.08);
+    }
+
+    .claim-container h2 {
+        margin: 0 0 24px;
+        color: #173b67;
+        text-align: center;
+    }
+
+    .claim-container label {
+        display: block;
+        margin: 16px 0 8px;
+        color: #334155;
+        font-weight: 600;
+    }
+
+    .claim-container input {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        box-sizing: border-box;
+        font: inherit;
+    }
+
+    .claim-container input:focus {
+        outline: 2px solid #93c5fd;
+        border-color: #2563eb;
+    }
+
+    .claim-container button {
+        width: 100%;
+        margin-top: 22px;
+        padding: 12px;
+        background: #173b67;
+        color: #ffffff;
+        border: none;
+        border-radius: 7px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .claim-container button:hover {
+        background: #2563eb;
+    }
+
+    .claim-container #result {
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1px solid #dbe3ec;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+    color: #334155;
+    font-family: Arial, sans-serif;
+}
+</style>
+    
+</head>
+<body>
+    <div class="page-navigation">
+    <a href="/" class="back-dashboard-link">
+        ← Back to Dashboard
+    </a>
+</div>
+<div class="claim-container">
+<h2>Submit Claim</h2>
+
+    <label for="foundId">Found Item ID:</label>
+    <input type="number" id="foundId" min="1" required>
+    <br><br>
+
+    <label for="userId">User ID:</label>
+    <input type="number" id="userId" min="1" required>
+    <br><br>
+
+    <label for="ownershipProof">Ownership Proof:</label>
+    <input type="text" id="ownershipProof"
+       placeholder="Describe how you can prove ownership" required>
+    <br><br>
+
+    <button onclick="submitClaim()">Submit Claim</button>
+
+    <pre id="result"></pre>
+    </div>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+
+const foundIdFromUrl = params.get('foundId');
+
+if (foundIdFromUrl) {
+    document.getElementById('foundId').value = foundIdFromUrl;
+}
+        async function submitClaim() {
+            const foundId = Number(
+                document.getElementById('foundId').value
+            );
+            const userId = Number(
+                document.getElementById('userId').value
+            );
+            const ownershipProof =
+                document.getElementById('ownershipProof').value.trim();
+
+            if (!Number.isInteger(foundId) || foundId <= 0 ||
+                !Number.isInteger(userId) || userId <= 0 ||
+                !ownershipProof) {
+                document.getElementById('result').textContent =
+                    'Enter valid IDs and ownership proof.';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/claims', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        foundId: foundId,
+                        userId: userId,
+                        ownershipProof: ownershipProof
+                    })
+                });
+
+                const data = await response.json();
+if (response.ok) {
+    document.getElementById('result').textContent =
+        '✓ Claim submitted successfully!\n\n' +
+        'Your Claim ID is: ' + data.claimId;
+} else if (response.status === 409) {
+    document.getElementById('result').textContent =
+        '⚠ Claim Already Submitted\n\n' +
+        data.error +
+        (data.claimId ? '\n\nYour existing Claim ID is: ' + data.claimId : '');
+} else {
+    document.getElementById('result').textContent =
+        'Unable to submit the claim.\n\n' +
+        (data.error || 'Something went wrong. Please try again.');
+}
+            } catch (error) {
+                document.getElementById('result').textContent =
+                    'Request failed: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost Items | CampusFind</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page-navigation">
+    <a href="/" class="back-dashboard-link">
+        ← Back to Dashboard
+    </a>
+</div>
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">CAMPUS SERVICES</p>
+                <h1>Lost Items</h1>
+                <p class="welcome">Items reported missing on campus.</p>
+            </div>
+        </header>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Lost Item Listings</h2>
+                    <p id="itemCount">Loading items...</p>
+                </div>
+            </div>
+
+            <div id="itemsList">Loading lost items...</div>
+        </section>
+    </main>
+
+    <script>
+        async function loadLostItems() {
+            const list = document.getElementById("itemsList");
+            const count = document.getElementById("itemCount");
+
+            try {
+                const response = await fetch("/api/items/lost");
+
+                if (!response.ok) {
+                    throw new Error("Could not retrieve lost items.");
+                }
+
+                const items = await response.json();
+
+const activeItems = items.filter(item =>
+    (item.status || "").trim().toLowerCase() !== "closed"
+);
+
+count.textContent = activeItems.length + " items found";
+
+                if (activeItems.length === 0) {
+    list.textContent = "No active lost items have been reported.";
+    return;
+}
+
+                list.replaceChildren();
+
+                activeItems.forEach(item => {
+                    const card = document.createElement("article");
+                    card.className = "stat-card";
+                    card.style.marginBottom = "16px";
+
+                    const title = document.createElement("h3");
+                    title.textContent = item.itemName || "Unnamed item";
+
+                    const details = document.createElement("p");
+                    details.textContent =
+                        "Color: " + (item.color || "Not specified");
+
+                    const description = document.createElement("p");
+                    description.textContent =
+                        item.description || "No description provided.";
+
+                    const date = document.createElement("p");
+                    date.textContent =
+                        "Date lost: " + (item.dateLost || "Not specified");
+
+                    const status = document.createElement("p");
+                    status.textContent =
+                        "Status: " + (item.status || "Unknown");
+
+                    card.append(title, details, description, date, status);
+                    list.appendChild(card);
+                });
+
+            } catch (error) {
+                count.textContent = "Unable to load items";
+                list.textContent = error.message;
+            }
+        }
+
+        loadLostItems();
+    </script>
+</body>
+</html>

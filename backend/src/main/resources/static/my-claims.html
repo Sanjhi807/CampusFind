@@ -1,0 +1,528 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Claims - CampusFind</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .claims-container {
+            margin-top: 25px;
+        }
+
+        .claims-search {
+            display: flex;
+            align-items: end;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .claims-search label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .claims-search input {
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            width: 220px;
+            max-width: 100%;
+        }
+
+        .claims-search button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #5b4bdb;
+            color: white;
+            font-weight: 600;
+        }
+
+        .claims-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .claim-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .claim-card h3 {
+            margin: 0 0 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .claim-detail {
+            margin: 9px 0;
+            color: #4b5563;
+            overflow-wrap: anywhere;
+        }
+
+        .claim-status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #f3f4f6;
+            color: #374151;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .claim-status.pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .claim-status.verified,
+        .claim-status.approved,
+        .claim-status.completed,
+        .claim-status.closed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .claim-status.rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .handover-message {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #d1fae5;
+    color: #065f46;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.handover-message.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.handover-message.completed {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.handover-message.rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+        #message {
+            margin: 15px 0;
+            color: #4b5563;
+        }
+
+        .empty-state {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+        }
+        
+/* Centered My Claims page layout */
+main {
+    width: min(1100px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 24px 0 48px;
+    box-sizing: border-box;
+}
+
+/* Page heading */
+.topbar {
+    display: block;
+    width: 100%;
+    margin: 12px 0 28px;
+    padding: 28px 32px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+    box-sizing: border-box;
+}
+
+/* Claims content */
+.claims-container {
+    width: 100%;
+    margin: 0 auto;
+}
+
+/* Search form panel */
+.claims-container > .panel {
+    padding: 28px;
+    border-radius: 16px;
+    box-sizing: border-box;
+}
+
+/* Summary cards */
+#claimSummary {
+    margin: 24px 0;
+    gap: 18px;
+}
+
+/* Status filter */
+#claimFilters {
+    padding: 16px 20px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+/* Claim cards */
+.claims-grid {
+    margin-top: 20px;
+    align-items: stretch;
+}
+
+.claim-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    box-sizing: border-box;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.claim-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+}
+
+.claim-card .handover-message {
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+/* Loading and empty messages */
+#message,
+.empty-state {
+    line-height: 1.6;
+}
+
+/* Responsive layout */
+@media (max-width: 768px) {
+    main {
+        width: calc(100% - 24px);
+        padding-top: 16px;
+    }
+
+    .topbar {
+        margin-top: 8px;
+        padding: 22px 20px;
+    }
+
+    .claims-container > .panel {
+        padding: 20px;
+    }
+
+    .claims-search {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .claims-search input {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .claims-search button {
+        width: 100%;
+    }
+
+    #claimFilters {
+        padding: 14px;
+    }
+
+    #statusFilter {
+        max-width: 100%;
+        margin: 8px 0 0 !important;
+    }
+}
+
+    </style>
+</head>
+<body>
+    <div class="page-navigation">
+    <a href="/" class="back-dashboard-link">
+        ← Back to Dashboard
+    </a>
+</div>
+
+    <main>
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">CAMPUS SERVICES</p>
+                <h1>My Claims</h1>
+                <p class="welcome">
+                    Track the status of claims you have submitted.
+                </p>
+            </div>
+        </header>
+
+        <section class="claims-container">
+            <article class="panel">
+                <h2>Find Your Claims</h2>
+                <p>Enter your User ID to view your claim history.</p>
+
+                <form id="claimsForm" class="claims-search">
+                    <div>
+                        <label for="userId">User ID</label>
+                        <input
+                            type="number"
+                            id="userId"
+                            min="1"
+                            step="1"
+                            value="1"
+                            required
+                        >
+                    </div>
+                    <button type="submit">View My Claims</button>
+                </form>
+            </article>
+            
+<section class="stats-grid" id="claimSummary" hidden>
+    <article class="stat-card">
+        <div class="stat-top"><span>Total Claims</span></div>
+        <h3 id="totalClaims">0</h3>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-top"><span>Pending</span></div>
+        <h3 id="pendingClaims">0</h3>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-top"><span>Successful</span></div>
+        <h3 id="successfulClaims">0</h3>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-top"><span>Rejected</span></div>
+        <h3 id="rejectedClaims">0</h3>
+    </article>
+</section>
+
+
+
+            <p id="message" role="status" aria-live="polite"></p>
+            
+<div id="claimFilters" style="margin: 15px 0;" hidden>
+    <label for="statusFilter"><strong>Filter by status:</strong></label>
+    <select id="statusFilter" style="padding: 10px; margin-left: 8px; border-radius: 8px;">
+        <option value="All">All Claims</option>
+        <option value="Pending">Pending</option>
+        <option value="Verified">Verified</option>
+        <option value="Approved">Approved</option>
+        <option value="Rejected">Rejected</option>
+        <option value="Completed">Completed</option>
+        <option value="Closed">Closed</option>
+    </select>
+</div>
+
+            <section id="claimsList" class="claims-grid"></section>
+
+            <a href="/" class="back-link">← Back to Dashboard</a>
+        </section>
+    </main>
+
+    <script>
+        const claimsForm = document.getElementById("claimsForm");
+        const userIdInput = document.getElementById("userId");
+        const claimsList = document.getElementById("claimsList");
+        const message = document.getElementById("message");
+        
+const claimSummary = document.getElementById("claimSummary");
+const claimFilters = document.getElementById("claimFilters");
+const statusFilter = document.getElementById("statusFilter");
+
+let currentUserClaims = [];
+
+function updateClaimSummary(claims) {
+    const successfulStatuses = [
+        "verified",
+        "approved",
+        "completed",
+        "closed"
+    ];
+
+    document.getElementById("totalClaims").textContent =
+        claims.length;
+
+    document.getElementById("pendingClaims").textContent =
+        claims.filter(c =>
+            String(c.claimStatus || "").toLowerCase() === "pending"
+        ).length;
+
+    document.getElementById("successfulClaims").textContent =
+        claims.filter(c =>
+            successfulStatuses.includes(
+                String(c.claimStatus || "").toLowerCase()
+            )
+        ).length;
+
+    document.getElementById("rejectedClaims").textContent =
+        claims.filter(c =>
+            String(c.claimStatus || "").toLowerCase() === "rejected"
+        ).length;
+
+    claimSummary.hidden = false;
+}
+
+function renderClaims() {
+    const selectedStatus = statusFilter.value;
+
+    const filteredClaims = currentUserClaims.filter(claim => {
+        return selectedStatus === "All" ||
+            String(claim.claimStatus).toLowerCase() ===
+            selectedStatus.toLowerCase();
+    });
+
+    claimsList.replaceChildren();
+
+    if (filteredClaims.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.className = "empty-state";
+        emptyMessage.textContent = "No claims found for this status.";
+        claimsList.appendChild(emptyMessage);
+        return;
+    }
+
+    filteredClaims.forEach(claim => {
+        const card = document.createElement("article");
+        card.className = "claim-card";
+
+        const title = document.createElement("h3");
+        title.textContent = claim.itemName || "Found item";
+
+        const id = document.createElement("p");
+        id.className = "claim-detail";
+        id.textContent = "Claim ID: " + claim.claimId;
+
+        const date = document.createElement("p");
+        date.className = "claim-detail";
+        date.textContent = "Claim Date: " + claim.claimDate;
+
+        const foundId = document.createElement("p");
+        foundId.className = "claim-detail";
+        foundId.textContent = "Found Item ID: " + claim.foundId;
+
+        const status = document.createElement("span");
+        const statusText = String(claim.claimStatus || "Unknown");
+        status.className = "claim-status " + statusText.toLowerCase();
+        status.textContent = "Status: " + statusText;
+
+        card.append(title, id, date, foundId, status);
+
+const claimStatusText =
+    String(claim.claimStatus || "Unknown").toLowerCase();
+
+const handoverMessage = document.createElement("p");
+handoverMessage.className = "handover-message";
+
+if (claimStatusText === "approved" ||
+    claimStatusText === "verified") {
+
+    handoverMessage.textContent =
+        "✓ Claim approved. Please contact campus staff for handover.";
+
+} else if (claimStatusText === "completed" ||
+           claimStatusText === "closed") {
+
+    handoverMessage.classList.add("completed");
+    handoverMessage.textContent =
+        "✓ Handover completed.";
+
+} else if (claimStatusText === "pending") {
+
+    handoverMessage.classList.add("pending");
+    handoverMessage.textContent =
+        "⏳ Awaiting staff verification.";
+
+} else if (claimStatusText === "rejected") {
+
+    handoverMessage.classList.add("rejected");
+    handoverMessage.textContent =
+        "✕ Claim rejected.";
+
+} else {
+    handoverMessage.textContent =
+        "Please check with campus staff for an update.";
+}
+
+card.appendChild(handoverMessage);
+claimsList.appendChild(card);
+    });
+}
+
+statusFilter.addEventListener("change", renderClaims);
+
+
+
+        claimsForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const userId = Number(userIdInput.value);
+
+            if (!Number.isInteger(userId) || userId <= 0) {
+                message.textContent = "Please enter a valid positive User ID.";
+                return;
+            }
+
+            claimsList.replaceChildren();
+claimSummary.hidden = true;
+message.textContent = "Loading your claims...";
+
+            try {
+                const response = await fetch("/api/claims");
+
+                if (!response.ok) {
+                    throw new Error("Unable to load claims.");
+                }
+
+                const allClaims = await response.json();
+
+                const userClaims = allClaims.filter(
+                    claim => Number(claim.userId) === userId
+                );
+                currentUserClaims = userClaims;
+                updateClaimSummary(userClaims);
+
+                if (userClaims.length === 0) {
+                    message.textContent = "No claims found for User ID " + userId + ".";
+                    return;
+                }
+
+                message.textContent =
+                    "Found " + userClaims.length +
+                    (userClaims.length === 1 ? " claim." : " claims.");
+                    claimFilters.hidden = false;
+statusFilter.value = "All";
+renderClaims();
+
+                
+
+            } catch (error) {
+                message.textContent =
+                    "Could not load claims. Please check that the backend is running.";
+            }
+        });
+
+        claimsForm.requestSubmit();
+    </script>
+</body>
+</html>

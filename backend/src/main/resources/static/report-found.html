@@ -1,0 +1,419 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Found Item | CampusFind</title>
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        .report-page {
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+        .report-intro {
+            margin-bottom: 26px;
+        }
+
+        .report-intro h1 {
+            margin-bottom: 8px;
+        }
+
+        .report-card {
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #e5e7eb);
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+        }
+
+        .form-heading {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 26px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color, #e5e7eb);
+        }
+
+        .form-icon {
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #eaf2ff;
+            color: #2458a6;
+            font-size: 23px;
+        }
+
+        .form-heading h2 {
+            margin: 0 0 6px;
+        }
+
+        .form-heading p,
+        .section-description {
+            margin: 0;
+            color: var(--muted, #64748b);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .form-section {
+            margin-bottom: 26px;
+        }
+
+        .form-section h3 {
+            margin: 0 0 5px;
+            font-size: 16px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-top: 18px;
+        }
+
+        .form-field {
+            min-width: 0;
+        }
+
+        .form-field.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-field input,
+        .form-field textarea,
+        .form-field select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border: 1px solid var(--border-color, #d7dce5);
+            border-radius: 9px;
+            background: var(--input-bg, #ffffff);
+            color: var(--text-color, #1e293b);
+            font: inherit;
+            font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-field input,
+        .form-field select {
+            min-height: 46px;
+        }
+
+        .form-field textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-field input:focus,
+        .form-field textarea:focus,
+        .form-field select:focus {
+            outline: none;
+            border-color: #477be0;
+            box-shadow: 0 0 0 3px rgba(71, 123, 224, 0.13);
+        }
+
+        .field-hint {
+            display: block;
+            margin-top: 6px;
+            color: var(--muted, #64748b);
+            font-size: 12px;
+        }
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding-top: 22px;
+            border-top: 1px solid var(--border-color, #e5e7eb);
+        }
+
+        .form-note {
+            max-width: 360px;
+            color: var(--muted, #64748b);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .submit-button {
+            min-height: 46px;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .submit-button:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        .form-message {
+            margin: 18px 0 0;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .page-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 22px;
+        }
+
+        .page-links a {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 640px) {
+            .report-card {
+                padding: 20px 16px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-field.full-width {
+                grid-column: auto;
+            }
+
+            .form-actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .submit-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-navigation">
+    <a href="/" class="back-dashboard-link">
+        ← Back to Dashboard
+    </a>
+</div>
+    <main class="main-content report-page">
+        <header class="topbar report-intro">
+            <div>
+                <p class="eyebrow">CAMPUS SERVICES</p>
+                <h1>Report Found Item</h1>
+                <p class="welcome">
+                    Found something on campus? Report it so we can help
+                    reunite it with its rightful owner.
+                </p>
+            </div>
+        </header>
+
+        <section class="report-card">
+            <div class="form-heading">
+                <div class="form-icon" aria-hidden="true">✓</div>
+                <div>
+                    <h2>Found Item Details</h2>
+                    <p>
+                        Describe the item and where you found it.
+                        Fields marked * are required.
+                    </p>
+                </div>
+            </div>
+
+            <form id="foundForm">
+                <section class="form-section">
+                    <h3>Item Information</h3>
+                    <p class="section-description">
+                        Add details that can help identify the owner.
+                    </p>
+
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="itemName">Item name *</label>
+                            <input type="text" id="itemName" name="itemName"
+                                   maxlength="100" required
+                                   placeholder="e.g. Black Wallet">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="color">Color</label>
+                            <input type="text" id="color" name="color"
+                                   maxlength="50"
+                                   placeholder="e.g. Black">
+                        </div>
+
+                        <div class="form-field full-width">
+                            <label for="description">Description</label>
+                            <textarea id="description" name="description"
+                                      maxlength="255" rows="3"
+                                      placeholder="Describe the item's appearance, brand or other details"></textarea>
+                        </div>
+
+                        <div class="form-field full-width">
+                            <label for="identifyingMark">Identifying mark</label>
+                            <textarea id="identifyingMark"
+                                      name="identifyingMark"
+                                      maxlength="255" rows="2"
+                                      placeholder="e.g. Initials, stickers or distinctive marks"></textarea>
+                            <span class="field-hint">
+                                Avoid sharing sensitive personal information in the description.
+                            </span>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="dateFound">Date found *</label>
+                            <input type="date" id="dateFound"
+                                   name="dateFound" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="categoryId">Category *</label>
+                            <select id="categoryId" name="categoryId" required>
+                                <option value="">Select a category</option>
+                                <option value="1">Electronics</option>
+                                <option value="2">Documents</option>
+                                <option value="3">Accessories</option>
+                                <option value="4">Books</option>
+                                <option value="5">Clothing</option>
+                                <option value="6">Stationery</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h3>Found Location</h3>
+                    <p class="section-description">
+                        Select the campus location where you found the item.
+                    </p>
+
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="locationId">Campus location *</label>
+                            <select id="locationId" name="locationId" required>
+                                <option value="">Select a campus location</option>
+                                <option value="1">Library Entrance</option>
+                                <option value="2">Main Block Lobby</option>
+                                <option value="3">CSE Lab 1</option>
+                                <option value="4">Cafeteria</option>
+                                <option value="5">Sports Complex</option>
+                                <option value="6">Auditorium</option>
+                                <option value="7">Hostel Block A</option>
+                                <option value="8">Administration Office</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="form-actions">
+                    <p class="form-note">
+                        We'll check for potential matches with previously
+                        reported lost items.
+                    </p>
+
+                    <button type="submit"
+                            class="primary-button submit-button">
+                        Submit Found Item
+                    </button>
+                </div>
+
+                <p id="message" class="form-message"
+                   role="status" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <nav class="page-links" aria-label="Related pages">
+            <a href="/found-items.html">View Found Items →</a>
+            <a href="/matches.html">View Potential Matches →</a>
+        </nav>
+    </main>
+
+    <script>
+        const form = document.getElementById("foundForm");
+        const message = document.getElementById("message");
+        const submitButton = form.querySelector('button[type="submit"]');
+        const dateInput = document.getElementById("dateFound");
+
+        // Use the browser's local date for today's default.
+        function setTodayAsDefault() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, "0");
+            const day = String(today.getDate()).padStart(2, "0");
+
+            dateInput.value = `${year}-${month}-${day}`;
+        }
+
+        setTodayAsDefault();
+
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            if (!form.reportValidity()) {
+                return;
+            }
+
+            const data = {
+                itemName: form.elements["itemName"].value.trim(),
+                description:
+                    form.elements["description"].value.trim() || null,
+                color: form.elements["color"].value.trim() || null,
+                identifyingMark:
+                    form.elements["identifyingMark"].value.trim() || null,
+                dateFound: dateInput.value,
+                categoryId: form.elements["categoryId"].value,
+                locationId: form.elements["locationId"].value
+            };
+
+            submitButton.disabled = true;
+            message.textContent = "Submitting report...";
+
+            try {
+                const response = await fetch("/api/items/found", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.error || "Unable to submit the report."
+                    );
+                }
+
+                message.textContent =
+                    result.message + " Report ID: " + result.foundId;
+
+                form.reset();
+                setTodayAsDefault();
+
+            } catch (error) {
+                message.textContent = "Error: " + error.message;
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

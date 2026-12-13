@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Found Items | CampusFind</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+    .submit-claim-button {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 10px 16px;
+        background: #173b67;
+        color: #ffffff;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: background 0.2s ease;
+    }
+
+    .submit-claim-button:hover {
+        background: #2563eb;
+        color: #ffffff;
+    }
+    .found-item-card {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+}
+
+.found-item-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.submit-claim-button {
+    flex-shrink: 0;
+    align-self: center;
+    margin-top: 0;
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .found-item-card {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .submit-claim-button {
+        white-space: normal;
+    }
+}
+</style>
+</head>
+<body>
+    <div class="page-navigation">
+    <a href="/" class="back-dashboard-link">
+        ← Back to Dashboard
+    </a>
+</div>
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">CAMPUS SERVICES</p>
+                <h1>Found Items</h1>
+                <p class="welcome">Items recovered on campus.</p>
+            </div>
+        </header>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Found Item Listings</h2>
+                    <p id="itemCount">Loading items...</p>
+                </div>
+            </div>
+
+            <div id="itemsList">Loading found items...</div>
+        </section>
+    </main>
+
+    <script>
+        async function loadFoundItems() {
+            const list = document.getElementById("itemsList");
+            const count = document.getElementById("itemCount");
+
+            try {
+                const [response, matchesResponse] = await Promise.all([
+    fetch("/api/items/found"),
+    fetch("/api/matches")
+]);
+
+if (!response.ok) {
+    throw new Error("Could not retrieve found items.");
+}
+
+if (!matchesResponse.ok) {
+    throw new Error("Could not retrieve matching information.");
+}
+
+const items = await response.json();
+const matches = await matchesResponse.json();
+
+const eligibleFoundIds = new Set(
+    matches
+        .filter(match => {
+            const matchStatus = String(
+                match.matchStatus || ""
+            ).toLowerCase();
+
+            const foundStatus = String(
+                match.foundStatus || ""
+            ).toLowerCase();
+
+            return (
+                ["potential", "matched"].includes(matchStatus) &&
+                foundStatus !== "closed"
+            );
+        })
+        .map(match => Number(match.foundId))
+);
+
+                count.textContent = items.length + " items found";
+
+                if (items.length === 0) {
+                    list.textContent = "No found items have been reported yet.";
+                    return;
+                }
+
+                list.replaceChildren();
+
+                items.forEach(item => {
+                    const card = document.createElement("article");
+                    card.className = "stat-card found-item-card";
+                    card.style.marginBottom = "16px";
+                    const title = document.createElement("h3");
+title.textContent = item.itemName || "Unnamed item";
+
+const foundId = document.createElement("p");
+foundId.textContent =
+    "Found ID: " + (item.foundId || "Not available");
+
+const details = document.createElement("p");
+                    details.textContent =
+                        "Color: " + (item.color || "Not specified");
+
+                    const description = document.createElement("p");
+                    description.textContent =
+                        item.description || "No description provided.";
+
+                    const date = document.createElement("p");
+                    date.textContent =
+                        "Date found: " + (item.dateFound || "Not specified");
+
+                    const status = document.createElement("p");
+                    status.textContent =
+                        "Status: " + (item.status || "Unknown");
+                    const itemDetails = document.createElement("div");
+itemDetails.className = "found-item-details";
+itemDetails.append(
+    title,
+    foundId,
+    details,
+    description,
+    date,
+    status
+);
+
+                    card.appendChild(itemDetails);
+
+const itemStatus = String(
+    item.status || ""
+).toLowerCase();
+
+const isEligible =
+    eligibleFoundIds.has(Number(item.foundId)) &&
+    itemStatus !== "closed";
+
+if (isEligible) {
+    const claimButton = document.createElement("a");
+
+    claimButton.className = "submit-claim-button";
+    claimButton.textContent = "Submit Claim";
+    claimButton.href =
+        "/test-claim.html?foundId=" +
+        encodeURIComponent(item.foundId);
+
+    card.appendChild(claimButton);
+}
+
+list.appendChild(card);
+                });
+
+            } catch (error) {
+                count.textContent = "Unable to load items";
+                list.textContent = error.message;
+            }
+        }
+
+        loadFoundItems();
+    </script>
+</body>
+</html>
