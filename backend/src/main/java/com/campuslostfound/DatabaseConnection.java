@@ -8,7 +8,10 @@ import java.sql.SQLException;
 public class DatabaseConnection {
 
     private static final String URL =
-            "jdbc:mysql://localhost:3306/campus_lost_found";
+            System.getenv().getOrDefault(
+                    "DB_URL",
+                    "jdbc:mysql://localhost:3306/campus_lost_found"
+            );
 
     private static final String USERNAME =
             System.getenv().getOrDefault("DB_USERNAME", "root");
